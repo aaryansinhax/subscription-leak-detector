@@ -1,0 +1,59 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Subscription Leak Detector</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <h1>Subscription Leak Detector</h1>
+        <p class="muted">Quick overview</p>
+      </div>
+      <button id="open-dashboard" class="ghost">Dashboard</button>
+    </header>
+
+    <section class="totals">
+      <div class="card">
+        <p class="label">Monthly Total</p>
+        <p id="monthly-total" class="value">$0.00</p>
+      </div>
+      <div class="card">
+        <p class="label">Yearly Total</p>
+        <p id="yearly-total" class="value">$0.00</p>
+      </div>
+    </section>
+
+    <section class="upcoming">
+      <h2>Upcoming Renewals</h2>
+      <ul id="upcoming-list" class="list"></ul>
+    </section>
+
+    <section class="form-section">
+      <h2>Add Subscription</h2>
+      <form id="add-form">
+        <input type="text" id="name" placeholder="Name" required />
+        <input type="number" id="cost" placeholder="Cost" step="0.01" min="0" required />
+        <select id="billingCycle">
+          <option value="monthly">Monthly</option>
+          <option value="yearly">Yearly</option>
+        </select>
+        <label for="renewalDate" class="field-label">Renewal Date</label>
+        <input type="date" id="renewalDate" />
+        <input type="text" id="category" placeholder="Category" />
+        <input type="url" id="website" placeholder="Website" />
+        <button type="submit">Add Subscription</button>
+        <p id="form-message" class="muted"></p>
+      </form>
+    </section>
+  </div>
+
+  <script src="../utils/storage.js"></script>
+  <script src="../utils/calculations.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
+

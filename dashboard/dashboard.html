@@ -1,0 +1,62 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Subscription Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div>
+        <h1>Subscription Dashboard</h1>
+        <p class="muted">Manage and analyze your recurring spend.</p>
+      </div>
+      <div class="actions">
+        <button id="refresh">Refresh</button>
+      </div>
+    </header>
+
+    <section class="overview">
+      <div class="panel">
+        <h2>Spending by Category</h2>
+        <canvas id="category-chart" width="320" height="200"></canvas>
+        <ul id="category-legend" class="legend"></ul>
+      </div>
+      <div class="panel">
+        <h2>Spending by Subscription</h2>
+        <canvas id="name-chart" width="320" height="200"></canvas>
+        <ul id="name-legend" class="legend"></ul>
+      </div>
+      <div class="panel">
+        <h2>Upcoming Renewals</h2>
+        <ul id="upcoming-list" class="list"></ul>
+      </div>
+    </section>
+
+    <section class="table-section">
+      <h2>All Subscriptions</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Cost</th>
+            <th>Cycle</th>
+            <th>Renewal</th>
+            <th>Category</th>
+            <th>Website</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="subscription-body"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script src="../utils/storage.js"></script>
+  <script src="../utils/calculations.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>
+

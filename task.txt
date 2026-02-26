@@ -1,0 +1,388 @@
+Here is the full content of **Subscription_Leak_Detector_Full_Technical_Spec.md**:
+
+---
+
+# Subscription Leak Detector
+
+## Full Technical Specification (AI-Implementable Blueprint)
+
+Version: 1.0
+Target: Chrome Extension (Manifest V3)
+Architecture: Local-first, No Backend (MVP)
+
+---
+
+# 1. SYSTEM OVERVIEW
+
+Subscription Leak Detector is a Chrome Extension that allows users to:
+
+* Manually track subscriptions
+* Auto-detect pricing plans from SaaS pricing pages
+* Calculate monthly and yearly totals
+* Track renewal dates
+* Show browser renewal reminders
+* Visualize spending breakdown
+* Persist data locally using Chrome Storage API
+
+The MVP does NOT:
+
+* Connect to banks
+* Access Gmail
+* Require external servers
+* Require authentication
+
+Everything runs locally.
+
+---
+
+# 2. TECHNOLOGY STACK
+
+## Required
+
+* Chrome Extension Manifest V3
+* Vanilla JavaScript (ES6+)
+* HTML5
+* CSS3
+* Chrome Storage API
+* Chrome Alarms API
+* Chrome Notifications API
+* Chrome Runtime Messaging
+* DOM Parsing
+
+## Optional (Recommended)
+
+* Lightweight state management (custom)
+* Chart rendering (Chart.js local bundle)
+* Vite or Webpack build system
+
+---
+
+# 3. PROJECT STRUCTURE
+
+```
+subscription-leak-detector/
+│
+├── manifest.json
+├── background.js
+├── contentScript.js
+├── popup/
+│   ├── popup.html
+│   ├── popup.js
+│   ├── popup.css
+│
+├── dashboard/
+│   ├── dashboard.html
+│   ├── dashboard.js
+│   ├── dashboard.css
+│
+├── utils/
+│   ├── storage.js
+│   ├── calculations.js
+│   ├── detection.js
+│   ├── notifications.js
+│
+├── assets/
+│   ├── icon16.png
+│   ├── icon48.png
+│   ├── icon128.png
+```
+
+---
+
+# 4. MANIFEST CONFIGURATION
+
+manifest.json must include:
+
+* manifest_version: 3
+* permissions: storage, alarms, notifications, activeTab, scripting
+* host_permissions: "*://*/*"
+* background service_worker: background.js
+* default_popup: popup/popup.html
+* content_scripts matching all URLs
+
+---
+
+# 5. DATA MODEL
+
+## Subscription Object Schema
+
+id: string (UUID)
+name: string
+cost: number
+billingCycle: "monthly" | "yearly"
+renewalDate: ISOString
+category: string
+website: string
+createdAt: ISOString
+lastUpdated: ISOString
+
+## Root Storage Structure
+
+subscriptions: array of Subscription
+settings:
+reminderDaysBefore: number
+currency: string
+
+All data stored in chrome.storage.local
+
+---
+
+# 6. STORAGE MODULE
+
+Functions required:
+
+* getAllSubscriptions()
+* getSubscriptionById(id)
+* addSubscription(subscription)
+* updateSubscription(subscription)
+* deleteSubscription(id)
+* saveSettings(settings)
+* getSettings()
+
+All must use chrome.storage.local.get and set wrapped in Promises.
+
+---
+
+# 7. CALCULATION ENGINE
+
+Required functions:
+
+calculateMonthlyTotal(subscriptions)
+
+* Monthly = cost
+* Yearly = cost / 12
+* Return sum
+
+calculateYearlyTotal(subscriptions)
+
+* Monthly = cost * 12
+* Yearly = cost
+* Return sum
+
+getUpcomingRenewals(subscriptions, days)
+
+* Compare renewalDate with current date
+* Return subscriptions renewing within X days
+
+---
+
+# 8. CONTENT SCRIPT (PRICING DETECTION)
+
+contentScript.js must:
+
+* Search DOM for pricing indicators:
+
+  * "$"
+  * "/month"
+  * "/year"
+  * Classes like "pricing" or "plan"
+* Extract:
+
+  * Plan name
+  * Price value
+  * Billing cycle
+  * Current domain
+* Inject floating button:
+  "Track This Subscription"
+* On click:
+  Send runtime message ADD_SUBSCRIPTION with extracted data
+
+---
+
+# 9. BACKGROUND SERVICE WORKER
+
+background.js must:
+
+* Handle runtime messages:
+
+  * ADD_SUBSCRIPTION
+  * DELETE_SUBSCRIPTION
+  * UPDATE_SUBSCRIPTION
+  * GET_SUBSCRIPTIONS
+* Schedule renewal reminders using chrome.alarms
+* Trigger browser notifications on alarm
+
+On add/update:
+
+* Calculate reminder timestamp
+* Create chrome.alarms entry
+
+On alarm trigger:
+
+* Use chrome.notifications.create()
+
+---
+
+# 10. NOTIFICATION SYSTEM
+
+Notification must include:
+
+* iconUrl
+* title
+* message
+
+Example message:
+"Your Netflix subscription renews in 3 days."
+
+---
+
+# 11. POPUP UI
+
+popup.html must show:
+
+* Total monthly spend
+* Total yearly spend
+* Button to add subscription
+* Link to dashboard
+
+popup.js must:
+
+* Load subscriptions on open
+* Calculate totals
+* Render summary
+* Handle add subscription form submission
+
+---
+
+# 12. DASHBOARD PAGE
+
+dashboard.html must display:
+
+* Full subscription table
+* Edit/Delete actions
+* Spending chart
+* Upcoming renewals
+
+dashboard.js must:
+
+* Fetch subscriptions
+* Render table dynamically
+* Render category-based pie chart
+* Update UI on CRUD operations
+
+---
+
+# 13. RENEWAL DATE HANDLING
+
+Rules:
+
+Monthly subscription:
+
+* Increment renewalDate by 1 month
+
+Yearly subscription:
+
+* Increment renewalDate by 12 months
+
+Edge cases:
+
+* February 29 handling
+* Use UTC for consistency
+
+---
+
+# 14. EDGE CASES
+
+Must handle:
+
+* Invalid price parsing
+* Duplicate entries
+* Missing renewal date
+* Multiple currency symbols
+* Editing mid-cycle
+* Deleting before alarm triggers
+
+---
+
+# 15. PERFORMANCE REQUIREMENTS
+
+* Load time under 100ms
+* No blocking scripts
+* Minimal DOM injection
+* No heavy background polling
+
+---
+
+# 16. SECURITY REQUIREMENTS
+
+* No external API requests
+* No third-party hosted scripts
+* No eval()
+* CSP compliant
+* Minimal permissions only
+
+---
+
+# 17. EXTENSION LIFECYCLE
+
+On install:
+
+* Initialize storage defaults
+
+On update:
+
+* Migrate schema if needed
+
+On uninstall:
+
+* No cleanup required
+
+---
+
+# 18. FUTURE EXTENSIBILITY
+
+Architecture must allow modular addition of:
+
+* Cloud sync module
+* Authentication layer
+* AI categorization
+* Bank API integration
+
+---
+
+# 19. TESTING STRATEGY
+
+Unit Tests:
+
+* Calculation logic
+* Storage CRUD
+* Renewal scheduling
+
+Manual Tests:
+
+* Pricing detection on top SaaS sites
+* Reminder functionality
+* Edge renewal cases
+
+---
+
+# 20. BUILD & DEPLOY
+
+Development:
+
+* Load unpacked extension
+* Enable Developer Mode in Chrome
+
+Production:
+
+* Minify JS
+* Remove console logs
+* Zip extension folder
+* Upload to Chrome Web Store
+
+---
+
+# 21. SUCCESS CRITERIA
+
+The extension is complete when:
+
+* Users can add/edit/delete subscriptions
+* Totals calculate correctly
+* Reminders trigger properly
+* Pricing detection works reliably
+* Data persists across sessions
+* No backend is required
+
+---
+
+END OF FULL TECHNICAL SPECIFICATION
